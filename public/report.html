@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5PS APAC Partner Intelligence | Cloudflare</title>
+<style>
+  :root {
+    --cf-orange: #F6821F;
+    --cf-dark: #1B1B1B;
+    --cf-blue: #003682;
+    --cf-light: #F8F8F8;
+    --cf-white: #FFFFFF;
+    --cf-green: #2BAD5D;
+    --cf-yellow: #F5A623;
+    --cf-red: #D63B3B;
+    --cf-gray: #6B7280;
+    --cf-border: #E5E7EB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--cf-dark); background: var(--cf-light); line-height: 1.6; }
+  .header { background: linear-gradient(135deg, var(--cf-dark) 0%, #2d2d2d 100%); color: white; padding: 2rem 2rem 1.5rem; }
+  .header-inner { max-width: 1200px; margin: 0 auto; }
+  .header h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .header h1 span { color: var(--cf-orange); }
+  .header .subtitle { color: #aaa; font-size: 0.95rem; }
+  .header .meta { display: flex; gap: 2rem; margin-top: 1rem; font-size: 0.85rem; color: #999; }
+  .header .meta span { display: flex; align-items: center; gap: 0.3rem; }
+  .geo-warning { background: #FEF3CD; border-left: 4px solid var(--cf-yellow); padding: 1rem 1.5rem; margin: 1.5rem auto; max-width: 1200px; border-radius: 0 6px 6px 0; font-size: 0.9rem; }
+  .geo-warning strong { color: #856404; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem 2rem; }
+
+  /* Company Card */
+  .company-card { background: var(--cf-white); border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 2rem; overflow: hidden; }
+  .company-header { background: linear-gradient(135deg, var(--cf-blue) 0%, #004a9f 100%); color: white; padding: 1.2rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+  .company-header h2 { font-size: 1.3rem; }
+  .company-header .score-badge { background: rgba(255,255,255,0.2); padding: 0.4rem 1rem; border-radius: 20px; font-weight: 700; font-size: 1.1rem; }
+  .company-header .score-badge.high { background: var(--cf-green); }
+  .company-header .score-badge.mid { background: var(--cf-yellow); color: var(--cf-dark); }
+  .company-header .score-badge.low { background: var(--cf-red); }
+  .existing-partner-tag { background: var(--cf-orange); color: white; font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 10px; margin-left: 0.6rem; font-weight: 600; text-transform: uppercase; vertical-align: middle; }
+  .company-body { padding: 1.5rem; }
+
+  /* Overview Table */
+  .overview-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.88rem; }
+  .overview-table td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--cf-border); }
+  .overview-table td:first-child { font-weight: 600; width: 160px; color: var(--cf-gray); white-space: nowrap; }
+
+  /* Scoring */
+  .scoring-section h3, .competitors-section h3, .products-section h3, .strategy-section h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.8rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--cf-orange); display: inline-block; }
+  .score-row { display: flex; align-items: center; margin-bottom: 0.6rem; font-size: 0.85rem; }
+  .score-label { width: 200px; font-weight: 600; flex-shrink: 0; }
+  .score-bar-container { flex: 1; background: #E5E7EB; border-radius: 6px; height: 22px; position: relative; overflow: hidden; margin: 0 1rem; }
+  .score-bar { height: 100%; border-radius: 6px; transition: width 0.6s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; color: white; font-weight: 700; font-size: 0.75rem; }
+  .score-bar.green { background: linear-gradient(90deg, #2BAD5D, #34D058); }
+  .score-bar.orange { background: linear-gradient(90deg, #E8952E, #F6A821); }
+  .score-bar.red { background: linear-gradient(90deg, #C53030, #E53E3E); }
+  .score-evidence { width: 340px; font-size: 0.8rem; color: var(--cf-gray); flex-shrink: 0; }
+  .overall-score { background: var(--cf-light); padding: 0.8rem 1rem; border-radius: 8px; margin-top: 0.8rem; display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+  .overall-score .big-score { font-size: 1.6rem; color: var(--cf-blue); }
+
+  /* Competitor Tags */
+  .competitors-section { margin-top: 1.5rem; }
+  .comp-grid { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
+  .comp-tag { padding: 0.25rem 0.7rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; }
+  .comp-tag.high { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+  .comp-tag.medium { background: #FEF3CD; color: #856404; border: 1px solid #FFEEBA; }
+  .comp-tag.none { background: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
+  .comp-tag.ok { background: #DBEAFE; color: #1E40AF; border: 1px solid #BFDBFE; }
+  .conflict-summary { font-size: 0.85rem; color: var(--cf-gray); margin-top: 0.5rem; padding: 0.6rem; background: #FFF5F5; border-radius: 6px; border-left: 3px solid var(--cf-red); }
+  .conflict-summary.clean { background: #F0FFF4; border-left-color: var(--cf-green); }
+
+  /* Products */
+  .products-section { margin-top: 1.5rem; }
+  .product-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem; }
+  .product-tag { padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+  .product-tag.primary { background: var(--cf-orange); color: white; }
+  .product-tag.secondary { background: var(--cf-blue); color: white; }
+  .product-tag.expansion { background: #6B7280; color: white; }
+  .land-deal { background: #FFF7ED; border-left: 3px solid var(--cf-orange); padding: 0.8rem; border-radius: 0 6px 6px 0; font-size: 0.85rem; margin-top: 0.8rem; }
+
+  /* Strategy */
+  .strategy-section { margin-top: 1.5rem; }
+  .priority-badge { display: inline-block; padding: 0.25rem 0.8rem; border-radius: 12px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; }
+  .priority-badge.sofort { background: #DC2626; color: white; }
+  .priority-badge.kurz { background: var(--cf-orange); color: white; }
+  .priority-badge.mittel { background: var(--cf-yellow); color: var(--cf-dark); }
+  .priority-badge.lang { background: #6B7280; color: white; }
+  .outreach-box { background: var(--cf-light); border: 1px solid var(--cf-border); border-radius: 8px; padding: 1rem; margin-top: 0.8rem; font-size: 0.85rem; white-space: pre-line; }
+  .outreach-box .greeting { font-weight: 600; }
+
+  /* Ranking Table */
+  .ranking-section { background: var(--cf-white); border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); padding: 1.5rem; margin-bottom: 2rem; }
+  .ranking-section h2 { font-size: 1.3rem; margin-bottom: 1rem; color: var(--cf-blue); }
+  .ranking-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .ranking-table th { background: var(--cf-dark); color: white; padding: 0.6rem 0.5rem; text-align: left; font-size: 0.78rem; }
+  .ranking-table td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--cf-border); }
+  .ranking-table tr:nth-child(even) { background: #FAFAFA; }
+  .ranking-table tr:first-child td { background: #F0FFF4; font-weight: 600; }
+  .rank-num { font-weight: 800; color: var(--cf-orange); font-size: 1rem; }
+
+  /* Priority Sections */
+  .priority-section { margin-top: 1.5rem; }
+  .priority-section h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .priority-item { padding: 0.5rem 0; font-size: 0.88rem; border-bottom: 1px dashed var(--cf-border); }
+  .priority-item strong { color: var(--cf-blue); }
+
+  /* Footer */
+  .footer { background: var(--cf-dark); color: #888; text-align: center; padding: 1.5rem; font-size: 0.8rem; margin-top: 2rem; }
+  .footer a { color: var(--cf-orange); text-decoration: none; }
+
+  /* Section Dividers */
+  .section-divider { display: flex; align-items: center; gap: 0.5rem; margin: 0.8rem 0; }
+  .section-divider hr { flex: 1; border: none; border-top: 1px solid var(--cf-border); }
+
+  @media (max-width: 768px) {
+    .score-row { flex-direction: column; align-items: flex-start; }
+    .score-label, .score-evidence { width: 100%; }
+    .score-bar-container { width: 100%; margin: 0.3rem 0; }
+    .header .meta { flex-direction: column; gap: 0.3rem; }
+  }
+  @media print {
+    .company-card { break-inside: avoid; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1><span>5PS</span> Partner Intelligence Assessment</h1>
+    <div class="subtitle">APAC Batch: NTC Integration, Data Connect Technologies, Centrics, Imperium, Evvo Labs, Firstwave</div>
+    <div class="meta">
+      <span>&#128197; 22 April 2026</span>
+      <span>&#128100; Isabella Huber, Partner Manager &mdash; Cloudflare DACH</span>
+      <span>&#127758; 6 Companies Assessed</span>
+    </div>
+  </div>
+</div>
+
+<div class="geo-warning">
+  <strong>&#9888;&#65039; Geographic Note:</strong> All 6 companies are headquartered in <strong>Asia-Pacific</strong> (5 in Singapore, 1 in Australia) &mdash; none are in the DACH region. &ldquo;Imprerium&rdquo; appears to be a misspelling of <strong>Imperium Solutions Pte Ltd</strong> (Singapore).
+</div>
+
+<div class="container">
+
+<!-- ========== EVVO LABS ========== -->
+<div class="company-card">
+  <div class="company-header">
+    <h2>#1 &mdash; Evvo Labs Pte Ltd</h2>
+    <div class="score-badge high">7.0 / 10</div>
+  </div>
+  <div class="company-body">
+    <table class="overview-table">
+      <tr><td>HQ</td><td>Singapore (28 Genting Lane, Platinum 28)</td></tr>
+      <tr><td>Employees</td><td>51&ndash;200</td></tr>
+      <tr><td>Founded</td><td>2011</td></tr>
+      <tr><td>Website</td><td><a href="https://www.evvolabs.com" target="_blank">evvolabs.com</a></td></tr>
+      <tr><td>Certifications</td><td>(unverified)</td></tr>
+      <tr><td>Key Contacts</td><td>Rayson Lim (Deputy CEO), Ken-Jin (CTO), Alfred Lim (Director IoT BU)</td></tr>
+      <tr><td>Engagement Type</td><td>MSSP Partner / SI Partner</td></tr>
+      <tr><td>CF Relationship</td><td>None found</td></tr>
+    </table>
+
+    <div class="scoring-section">
+      <h3>6-Dimension Scoring</h3>
+      <div class="score-row">
+        <div class="score-label">P1: Security Focus</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">Strong cyber pillar: VAPT, SOC, managed EDR, OT security; also diversified into IoT/AI</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P2: Cloud-Native</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">AWS CPPO, Alibaba Cloud partner, cloud infrastructure services</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P3: Managed Services</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:80%">8</div></div>
+        <div class="score-evidence">Full MSSP: 24/7 SOC, managed EDR, white-labels security for Meyzer X</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P4: Services Ratio</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">Primarily services-led: advisory, managed security, system integration</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P5: Disruptor Mindset</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:80%">8</div></div>
+        <div class="score-evidence">LLM dev with Nasdaq-listed Orangekloud, EV cybersecurity, NDR, IoT healthcare</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">+1: No Lock-In</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:60%">6</div></div>
+        <div class="score-evidence">Only 1 direct competitor (Imperva WAF/DDoS); no SASE/SSE competitors</div>
+      </div>
+      <div class="overall-score">
+        <span>Overall Weighted Score</span>
+        <span class="big-score">7.0 / 10</span>
+      </div>
+    </div>
+
+    <div class="competitors-section">
+      <h3>Competitor Vendor Map</h3>
+      <div class="comp-grid">
+        <span class="comp-tag high">Imperva &#9888; HIGH</span>
+        <span class="comp-tag none">Zscaler &check; Clear</span>
+        <span class="comp-tag none">Akamai &check; Clear</span>
+        <span class="comp-tag none">Palo Alto &check; Clear</span>
+        <span class="comp-tag none">Fortinet &check; Clear</span>
+        <span class="comp-tag none">Netskope &check; Clear</span>
+        <span class="comp-tag none">Cisco &check; Clear</span>
+        <span class="comp-tag none">F5 &check; Clear</span>
+        <span class="comp-tag ok">Bitdefender (OK)</span>
+        <span class="comp-tag ok">Gatewatcher (OK)</span>
+        <span class="comp-tag ok">HPE (OK)</span>
+      </div>
+      <div class="conflict-summary">1 direct conflict (Imperva) &mdash; Low overall risk. Massive whitespace for Cloudflare SASE/Zero Trust.</div>
+    </div>
+
+    <div class="products-section">
+      <h3>Cloudflare Product Recommendations</h3>
+      <div class="product-grid">
+        <span class="product-tag primary">WAF (Primary)</span>
+        <span class="product-tag primary">DDoS Protection (Primary)</span>
+        <span class="product-tag primary">Access / ZTNA (Primary)</span>
+        <span class="product-tag primary">Gateway / SWG (Primary)</span>
+        <span class="product-tag secondary">Email Security (Secondary)</span>
+        <span class="product-tag secondary">API Shield (Secondary)</span>
+        <span class="product-tag secondary">Spectrum (Secondary)</span>
+        <span class="product-tag expansion">Workers / R2 (Expand)</span>
+        <span class="product-tag expansion">Magic Transit (Expand)</span>
+      </div>
+      <div class="land-deal">
+        <strong>Land Deal:</strong> WAF (Imperva displacement) + Access (ZTNA) as combined AppSec + Zero Trust package. MSSP model = recurring revenue.<br>
+        <strong>Expand:</strong> Full Cloudflare One (Gateway + CASB + DLP + Browser Isolation). OT/IoT divisions open Spectrum + API Shield.
+      </div>
+    </div>
+
+    <div class="strategy-section">
+      <h3>Entry Strategy</h3>
+      <p><span class="priority-badge sofort">Sofort</span></p>
+      <p style="margin-top:0.5rem;font-size:0.88rem;">Best prospect in the batch. Approach <strong>Rayson Lim (Deputy CEO)</strong> &amp; <strong>Ken-Jin (CTO)</strong> with a Cloudflare-powered MSSP proposition. Highlight Imperva-to-CF migration path and the greenfield ZTNA/SASE opportunity. Government clients (PMO, MINDEF, MAS) are high-value targets.</p>
+      <div class="outreach-box">
+<span class="greeting">Hi Rayson,</span>
+
+my name is Isabella, I'm a Partner Manager at Cloudflare.
+
+I've been impressed by Evvo Labs' trajectory -- from cybersecurity and IoT to AI/LLM development, you're building something remarkable in Singapore. I see a compelling partnership opportunity: Cloudflare's platform could power Evvo Labs' next-generation managed security services. Specifically, (1) enhancing your WAF/DDoS capabilities with Cloudflare's integrated Application Security suite, and (2) building a Zero Trust/SASE managed service using Cloudflare Access and Gateway -- a space where I notice you don't yet have a vendor partner. With your government clients and white-label MSSP experience, Cloudflare could become a significant revenue driver. Would you and Ken-Jin be open to exploring this?
+
+Best regards,
+Isabella
+Partner Manager -- Cloudflare
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CENTRICS ========== -->
+<div class="company-card">
+  <div class="company-header">
+    <h2>#2 &mdash; Centrics Networks Pte Ltd</h2>
+    <div class="score-badge high">7.0 / 10</div>
+  </div>
+  <div class="company-body">
+    <table class="overview-table">
+      <tr><td>HQ</td><td>Singapore (Midview City)</td></tr>
+      <tr><td>Employees</td><td>11&ndash;50 (~29 on LinkedIn)</td></tr>
+      <tr><td>Founded</td><td>2013</td></tr>
+      <tr><td>Website</td><td><a href="https://centricsnetworks.com.sg" target="_blank">centricsnetworks.com.sg</a></td></tr>
+      <tr><td>Certifications</td><td>ISO 27001 (in progress)</td></tr>
+      <tr><td>Key Contacts</td><td>James Ng (Director of Services &amp; Deliverables)</td></tr>
+      <tr><td>Engagement Type</td><td>MSP Partner (small)</td></tr>
+      <tr><td>CF Relationship</td><td>None found</td></tr>
+    </table>
+
+    <div class="scoring-section">
+      <h3>6-Dimension Scoring</h3>
+      <div class="score-row">
+        <div class="score-label">P1: Security Focus</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:60%">6</div></div>
+        <div class="score-evidence">Cyber consultancy is primary business; threat detection, IR, assessments. Small team limits scope</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P2: Cloud-Native</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:50%">5</div></div>
+        <div class="score-evidence">Cloud migration offered but limited evidence of deep cloud-native practice</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P3: Managed Services</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:60%">6</div></div>
+        <div class="score-evidence">MSP model with patch management, remote monitoring. No evidence of 24/7 SOC</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P4: Services Ratio</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">Primarily services-led: consultancy, managed IT. Minimal license resale evidence</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P5: Disruptor Mindset</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">Actively promoting Zero Trust &amp; SASE on LinkedIn; lean and growth-oriented</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">+1: No Lock-In</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:90%">9</div></div>
+        <div class="score-evidence">Zero CF competitors found -- complete greenfield. Only VMware &amp; Action1 detected</div>
+      </div>
+      <div class="overall-score">
+        <span>Overall Weighted Score</span>
+        <span class="big-score">7.0 / 10</span>
+      </div>
+    </div>
+
+    <div class="competitors-section">
+      <h3>Competitor Vendor Map</h3>
+      <div class="comp-grid">
+        <span class="comp-tag none">Zscaler &check; Clear</span>
+        <span class="comp-tag none">Akamai &check; Clear</span>
+        <span class="comp-tag none">Palo Alto &check; Clear</span>
+        <span class="comp-tag none">Fortinet &check; Clear</span>
+        <span class="comp-tag none">Netskope &check; Clear</span>
+        <span class="comp-tag none">Cisco &check; Clear</span>
+        <span class="comp-tag none">F5 &check; Clear</span>
+        <span class="comp-tag none">Imperva &check; Clear</span>
+        <span class="comp-tag none">Barracuda &check; Clear</span>
+        <span class="comp-tag ok">VMware (OK)</span>
+        <span class="comp-tag ok">Action1 (OK)</span>
+      </div>
+      <div class="conflict-summary clean">0 direct conflicts &mdash; Cleanest slate in the entire batch. Total greenfield for Cloudflare.</div>
+    </div>
+
+    <div class="products-section">
+      <h3>Cloudflare Product Recommendations</h3>
+      <div class="product-grid">
+        <span class="product-tag primary">Access / ZTNA (Primary)</span>
+        <span class="product-tag primary">Gateway / SWG (Primary)</span>
+        <span class="product-tag primary">WAF (Primary)</span>
+        <span class="product-tag secondary">Email Security (Secondary)</span>
+        <span class="product-tag secondary">CDN / DNS (Secondary)</span>
+        <span class="product-tag secondary">DDoS Protection (Secondary)</span>
+        <span class="product-tag expansion">Browser Isolation (Expand)</span>
+      </div>
+      <div class="land-deal">
+        <strong>Land Deal:</strong> Cloudflare Access (ZTNA) + Gateway as unified Zero Trust package. Their LinkedIn content explicitly promotes Zero Trust.<br>
+        <strong>Expand:</strong> WAF + DDoS for managed services customers, then Browser Isolation for government accounts.
+      </div>
+    </div>
+
+    <div class="strategy-section">
+      <h3>Entry Strategy</h3>
+      <p><span class="priority-badge kurz">Kurzfristig (1-3 Mo.)</span></p>
+      <p style="margin-top:0.5rem;font-size:0.88rem;">Greenfield with active Zero Trust interest. Contact <strong>James Ng</strong> (Director of Services) with a focused Zero Trust enablement pitch. Small size = fast decisions and high commitment potential.</p>
+      <div class="outreach-box">
+<span class="greeting">Hi James,</span>
+
+my name is Isabella, I'm a Partner Manager at Cloudflare.
+
+I've been following Centrics Networks' thought leadership on Zero Trust and SASE -- your recent posts on cloud-first security strategies really resonate with Cloudflare's vision. I believe there's a strong fit between your cybersecurity consultancy and managed services practice and Cloudflare's Zero Trust platform (Access, Gateway, Browser Isolation). As a growing MSP with government sector clients, you could offer differentiated managed Zero Trust services powered by Cloudflare. Would you have 20 minutes for an intro call?
+
+Best regards,
+Isabella
+Partner Manager -- Cloudflare
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== IMPERIUM ========== -->
+<div class="company-card">
+  <div class="company-header">
+    <h2>#3 &mdash; Imperium Solutions Pte Ltd <small style="font-weight:400;font-size:0.75rem;opacity:0.7;">(listed as &ldquo;Imprerium&rdquo;)</small></h2>
+    <div class="score-badge mid">6.5 / 10</div>
+  </div>
+  <div class="company-body">
+    <table class="overview-table">
+      <tr><td>HQ</td><td>Singapore</td></tr>
+      <tr><td>Employees</td><td>11&ndash;50 (~57 on LinkedIn)</td></tr>
+      <tr><td>Founded</td><td>~2004 (20+ years)</td></tr>
+      <tr><td>Website</td><td><a href="https://www.imperium.com.sg" target="_blank">imperium.com.sg</a></td></tr>
+      <tr><td>Certifications</td><td>(unverified)</td></tr>
+      <tr><td>Key Contacts</td><td>Tony Tan (CEO &mdash; published author), Chia Kang Yee (Senior Leadership)</td></tr>
+      <tr><td>Engagement Type</td><td>VAR Partner / SI Partner</td></tr>
+      <tr><td>CF Relationship</td><td>None found</td></tr>
+    </table>
+
+    <div class="scoring-section">
+      <h3>6-Dimension Scoring</h3>
+      <div class="score-row">
+        <div class="score-label">P1: Security Focus</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:80%">8</div></div>
+        <div class="score-evidence">Deep cyber portfolio: AI/ML-driven security, Splunk, CyberArk, Tenable, Pentera, Veracode</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P2: Cloud-Native</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">AWS &amp; Azure cloud services, Big Data Analytics, AI/ML, digital transformation</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P3: Managed Services</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:50%">5</div></div>
+        <div class="score-evidence">Primarily solutions integrator; some managed security but not a full 24/7 MSSP</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P4: Services Ratio</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:60%">6</div></div>
+        <div class="score-evidence">Mix of consulting/implementation and vendor license resale; leans services</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P5: Disruptor Mindset</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">CEO publishes on AI futures, partners with innovative vendors (Illumio, Pentera, Seraphic)</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">+1: No Lock-In</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:60%">6</div></div>
+        <div class="score-evidence">Netskope (HIGH) and Cisco (MEDIUM) overlap; but no WAF/CDN/DDoS competitors</div>
+      </div>
+      <div class="overall-score">
+        <span>Overall Weighted Score</span>
+        <span class="big-score">6.5 / 10</span>
+      </div>
+    </div>
+
+    <div class="competitors-section">
+      <h3>Competitor Vendor Map</h3>
+      <div class="comp-grid">
+        <span class="comp-tag high">Netskope &#9888; HIGH</span>
+        <span class="comp-tag medium">Cisco &#9888; MEDIUM</span>
+        <span class="comp-tag none">Zscaler &check; Clear</span>
+        <span class="comp-tag none">Akamai &check; Clear</span>
+        <span class="comp-tag none">Palo Alto &check; Clear</span>
+        <span class="comp-tag none">Fortinet &check; Clear</span>
+        <span class="comp-tag none">F5 &check; Clear</span>
+        <span class="comp-tag none">Imperva &check; Clear</span>
+        <span class="comp-tag ok">Splunk (OK)</span>
+        <span class="comp-tag ok">CyberArk (OK)</span>
+        <span class="comp-tag ok">Trend Micro (OK)</span>
+        <span class="comp-tag ok">SentinelOne (OK)</span>
+      </div>
+      <div class="conflict-summary">2 conflicts (Netskope HIGH, Cisco MEDIUM) &mdash; Strong whitespace in Application Security (WAF, DDoS, Bot). Avoid direct Netskope confrontation initially.</div>
+    </div>
+
+    <div class="products-section">
+      <h3>Cloudflare Product Recommendations</h3>
+      <div class="product-grid">
+        <span class="product-tag primary">WAF (Primary)</span>
+        <span class="product-tag primary">DDoS Protection (Primary)</span>
+        <span class="product-tag primary">Bot Management (Primary)</span>
+        <span class="product-tag secondary">API Shield (Secondary)</span>
+        <span class="product-tag secondary">Access / ZTNA (Secondary)</span>
+        <span class="product-tag secondary">CDN / DNS (Secondary)</span>
+        <span class="product-tag expansion">Email Security (Expand)</span>
+        <span class="product-tag expansion">Magic Transit (Expand)</span>
+      </div>
+      <div class="land-deal">
+        <strong>Land Deal:</strong> WAF + DDoS + Bot Management for government &amp; Fortune 1000 customers -- uncontested territory in their portfolio.<br>
+        <strong>Expand:</strong> Access (ZTNA) as a competitive play against Netskope for net-new Zero Trust deals.
+      </div>
+    </div>
+
+    <div class="strategy-section">
+      <h3>Entry Strategy</h3>
+      <p><span class="priority-badge kurz">Kurzfristig (1-3 Mo.)</span></p>
+      <p style="margin-top:0.5rem;font-size:0.88rem;">Approach <strong>Tony Tan (CEO)</strong> with Application Security proposition. Their government clients (Civil Aviation Authority SG) are ideal targets. Lead with WAF/DDoS whitespace, not SASE (where Netskope competes).</p>
+      <div class="outreach-box">
+<span class="greeting">Hi Tony,</span>
+
+my name is Isabella, I'm a Partner Manager at Cloudflare.
+
+Congratulations on Imperium Solutions' 20+ years of cybersecurity leadership. I've noticed your impressive portfolio covering endpoint, identity (CyberArk), vulnerability management (Tenable), and SIEM (Splunk) -- but I see an opportunity to strengthen your application security offerings. Cloudflare's WAF, DDoS Protection, and Bot Management could complement your existing stack and give your Fortune 1000 and government clients comprehensive web application security. Would you be open to exploring a partnership?
+
+Best regards,
+Isabella
+Partner Manager -- Cloudflare
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== FIRSTWAVE ========== -->
+<div class="company-card">
+  <div class="company-header">
+    <h2>#4 &mdash; FirstWave Cloud Technology (ASX: FCT)</h2>
+    <div class="score-badge mid">6.0 / 10</div>
+  </div>
+  <div class="company-body">
+    <table class="overview-table">
+      <tr><td>HQ</td><td>Sydney, NSW, Australia</td></tr>
+      <tr><td>Employees</td><td>~41</td></tr>
+      <tr><td>Revenue</td><td>AUD $8.02M TTM (declining ~20% YoY)</td></tr>
+      <tr><td>Founded</td><td>2004</td></tr>
+      <tr><td>Website</td><td><a href="https://www.firstwave.com" target="_blank">firstwave.com</a></td></tr>
+      <tr><td>Listed</td><td>ASX: FCT | Market Cap: AUD $10.6M (micro-cap)</td></tr>
+      <tr><td>Certifications</td><td>ISO 9001, ISO 27001</td></tr>
+      <tr><td>Key Contacts</td><td>Danny Maher (CEO), Sharon Hunneybell (VP Products), Craig Nelson (VP Sales)</td></tr>
+      <tr><td>Engagement Type</td><td>Technology Partner / OEM (not traditional channel)</td></tr>
+      <tr><td>CF Relationship</td><td>None found</td></tr>
+    </table>
+
+    <div class="scoring-section">
+      <h3>6-Dimension Scoring</h3>
+      <div class="score-row">
+        <div class="score-label">P1: Security Focus</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">CyberCision cybersecurity PaaS for email, web &amp; firewall; Cisco-powered threat intel</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P2: Cloud-Native</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:80%">8</div></div>
+        <div class="score-evidence">Cloud-delivered PaaS, multi-tenant, AWS Accelerate, open-source tools</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P3: Managed Services</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">Platform enables telcos/MSPs to deliver managed security; enabler model</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P4: Services Ratio</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:80%">8</div></div>
+        <div class="score-evidence">Primarily SaaS/subscription revenue, minimal hardware resale</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P5: Disruptor Mindset</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">Opmantek acquisition to transform business; open-source DNA; AI-powered compliance</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">+1: No Lock-In</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:40%">4</div></div>
+        <div class="score-evidence">Cisco is deeply structural -- CyberCision built on Cisco email security + Talos + AMP</div>
+      </div>
+      <div class="overall-score">
+        <span>Overall Weighted Score</span>
+        <span class="big-score">6.0 / 10</span>
+      </div>
+    </div>
+
+    <div class="competitors-section">
+      <h3>Competitor Vendor Map</h3>
+      <div class="comp-grid">
+        <span class="comp-tag high">Cisco &#9888; HIGH (structural)</span>
+        <span class="comp-tag none">Zscaler &check; Clear</span>
+        <span class="comp-tag none">Akamai &check; Clear</span>
+        <span class="comp-tag none">Palo Alto &check; Clear</span>
+        <span class="comp-tag none">Fortinet &check; Clear</span>
+        <span class="comp-tag none">Netskope &check; Clear</span>
+        <span class="comp-tag none">F5 &check; Clear</span>
+        <span class="comp-tag none">Imperva &check; Clear</span>
+      </div>
+      <div class="conflict-summary">1 structural conflict (Cisco) &mdash; CyberCision engine relies on Cisco tech. Replacing requires product re-architecture. High barrier.</div>
+    </div>
+
+    <div class="products-section">
+      <h3>Cloudflare Product Recommendations</h3>
+      <div class="product-grid">
+        <span class="product-tag primary">Email Security / Area 1 (Primary)</span>
+        <span class="product-tag primary">Gateway / SWG (Primary)</span>
+        <span class="product-tag secondary">WAF (Secondary)</span>
+        <span class="product-tag secondary">DDoS Protection (Secondary)</span>
+        <span class="product-tag expansion">Magic Transit (Expand)</span>
+        <span class="product-tag expansion">Workers (Expand)</span>
+      </div>
+      <div class="land-deal">
+        <strong>Land Deal:</strong> Technology integration / OEM -- position CF Email Security + Gateway as alternative engines within CyberCision platform.<br>
+        <strong>Expand:</strong> If tech integration succeeds, every CyberCision telco customer (Telstra, Telmex, NTT, Singtel, Telefonica) becomes CF-powered.
+      </div>
+    </div>
+
+    <div class="strategy-section">
+      <h3>Entry Strategy</h3>
+      <p><span class="priority-badge mittel">Mittelfristig (3-6 Mo.)</span></p>
+      <p style="margin-top:0.5rem;font-size:0.88rem;">Not a traditional channel partner -- this is a <strong>technology integration play</strong>. Contact <strong>Danny Maher (CEO)</strong> &amp; <strong>Sharon Hunneybell (VP Products)</strong>. Financial instability (micro-cap, loss-making) is a significant risk factor requiring due diligence. Telco customer base (Telstra, Telmex, Telefonica, NTT) is the compelling angle.</p>
+      <div class="outreach-box">
+<span class="greeting">Hi Danny,</span>
+
+my name is Isabella, I'm a Partner Manager at Cloudflare.
+
+I've been tracking FirstWave's CyberCision platform and your impressive telco customer roster -- Telstra, Telmex, Telefonica, NTT, Singtel. I'd like to explore a technology partnership: Cloudflare's email security, web gateway, and application security capabilities could integrate into CyberCision as alternative or additional security engines, giving your telco partners more choice. With your multi-tenant, cloud-delivered architecture, the technical fit seems strong. Would you and Sharon be open to an exploratory conversation?
+
+Best regards,
+Isabella
+Partner Manager -- Cloudflare
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DATA CONNECT ========== -->
+<div class="company-card">
+  <div class="company-header">
+    <h2>#5 &mdash; Data Connect Technologies Pte Ltd <span class="existing-partner-tag">Existing CF Partner</span></h2>
+    <div class="score-badge mid">5.5 / 10</div>
+  </div>
+  <div class="company-body">
+    <table class="overview-table">
+      <tr><td>HQ</td><td>Singapore (33 Ubi Avenue 3, Vertex Tower A)</td></tr>
+      <tr><td>Employees</td><td>82&ndash;118</td></tr>
+      <tr><td>Revenue</td><td>~US$2M (unverified)</td></tr>
+      <tr><td>Parent</td><td>Konica Minolta Business Solutions Asia (acquired Feb 2021)</td></tr>
+      <tr><td>Founded</td><td>2003</td></tr>
+      <tr><td>Website</td><td><a href="https://d-connect.net" target="_blank">d-connect.net</a></td></tr>
+      <tr><td>Certifications</td><td>ISO/IEC 27001:2022, CSA Cyber Trust Mark, CSRO SOC License</td></tr>
+      <tr><td>Key Contacts</td><td>Daisuke Mori (MD), Wendy Lee (Head of Sales), Jun Choo (Head of Tech Ops)</td></tr>
+      <tr><td>Engagement Type</td><td>MSSP Partner (existing)</td></tr>
+      <tr><td>CF Relationship</td><td><strong>Yes &mdash; Cloudflare logo on homepage &amp; partners page</strong></td></tr>
+    </table>
+
+    <div class="scoring-section">
+      <h3>6-Dimension Scoring</h3>
+      <div class="score-row">
+        <div class="score-label">P1: Security Focus</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:80%">8</div></div>
+        <div class="score-evidence">Deep cyber: 24/7 SOC, MDR, VAPT, CASB, DLP, SIEM (Splunk/Sentinel), NIST CSF-aligned</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P2: Cloud-Native</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">AWS, Azure, GCP CloudOps; IaC; cloud monitoring; hybrid cloud integration</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P3: Managed Services</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:90%">9</div></div>
+        <div class="score-evidence">Full MSSP: 24/7 SOC, managed EDR, SIEM mgmt, ITOps/CloudOps/SecOps/AIOps, CSRO-licensed</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P4: Services Ratio</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">Services-led with managed security &amp; CloudOps as primary revenue</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P5: Disruptor Mindset</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:60%">6</div></div>
+        <div class="score-evidence">3x Fastest Growing awards, 48+ vendors -- diverse but Konica Minolta adds conservatism</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">+1: No Lock-In</div>
+        <div class="score-bar-container"><div class="score-bar red" style="width:30%">3</div></div>
+        <div class="score-evidence">9 direct CF competitors: Zscaler, Palo Alto, Fortinet, Check Point, F5, Cisco, Forcepoint, Menlo, Sophos</div>
+      </div>
+      <div class="overall-score">
+        <span>Overall Weighted Score</span>
+        <span class="big-score">5.5 / 10</span>
+      </div>
+    </div>
+
+    <div class="competitors-section">
+      <h3>Competitor Vendor Map</h3>
+      <div class="comp-grid">
+        <span class="comp-tag high">Zscaler &#9888; HIGH</span>
+        <span class="comp-tag high">Palo Alto &#9888; HIGH</span>
+        <span class="comp-tag high">Fortinet &#9888; HIGH</span>
+        <span class="comp-tag high">Check Point &#9888; HIGH</span>
+        <span class="comp-tag high">F5 &#9888; HIGH</span>
+        <span class="comp-tag high">Cisco &#9888; HIGH</span>
+        <span class="comp-tag high">Forcepoint &#9888; HIGH</span>
+        <span class="comp-tag high">Menlo Security &#9888; HIGH</span>
+        <span class="comp-tag medium">Sophos &#9888; MED</span>
+        <span class="comp-tag ok">Splunk (OK)</span>
+        <span class="comp-tag ok">SentinelOne (OK)</span>
+        <span class="comp-tag ok">Veeam (OK)</span>
+        <span class="comp-tag ok">KnowBe4 (OK)</span>
+      </div>
+      <div class="conflict-summary">9 direct conflicts (7 HIGH + 2 MEDIUM) &mdash; Extremely crowded vendor portfolio. CF is 1 of 48+ vendors. Relationship exists but not differentiated.</div>
+    </div>
+
+    <div class="products-section">
+      <h3>Cloudflare Product Recommendations</h3>
+      <div class="product-grid">
+        <span class="product-tag primary">WAF (Primary)</span>
+        <span class="product-tag primary">DDoS Protection (Primary)</span>
+        <span class="product-tag primary">Access / ZTNA (Primary)</span>
+        <span class="product-tag secondary">Gateway / SWG (Secondary)</span>
+        <span class="product-tag secondary">Email Security (Secondary)</span>
+        <span class="product-tag secondary">CDN / DNS (Secondary)</span>
+        <span class="product-tag expansion">Magic WAN (Expand)</span>
+      </div>
+      <div class="land-deal">
+        <strong>Land Deal:</strong> Deepen existing partnership -- drive CF WAF + DDoS deals where they currently default to F5/Fortinet. Position as simpler, cheaper for SMB customers.<br>
+        <strong>Expand:</strong> Access (ZTNA) + Gateway as unified SASE to compete for wallet share against Zscaler internally.
+      </div>
+    </div>
+
+    <div class="strategy-section">
+      <h3>Entry Strategy</h3>
+      <p><span class="priority-badge kurz">Kurzfristig (1-3 Mo.)</span></p>
+      <p style="margin-top:0.5rem;font-size:0.88rem;"><strong>Existing partner expansion</strong>, not net-new acquisition. Get CF-certified engineers on their team, win deal registrations vs. internal competitors (Zscaler, F5), build managed CF services in their CSRO-licensed SOC. Contact <strong>Wendy Lee</strong> (Head of Sales) and <strong>Jun Choo</strong> (Head of Tech Ops).</p>
+      <div class="outreach-box">
+<span class="greeting">Hi Wendy / Jun,</span>
+
+my name is Isabella, I'm a Partner Manager at Cloudflare.
+
+I noticed Data Connect Technologies already includes Cloudflare in your partner ecosystem -- that's great! I'd love to explore how we can deepen our collaboration. With your ISO 27001:2022 certification, CSRO-licensed SOC, and strong managed services DNA, I see an opportunity for DCT to build differentiated Cloudflare-powered managed WAF and Zero Trust services. We have new partner enablement programs and deal registration incentives that could make Cloudflare a more profitable choice for your sales team. Would you be open to a partnership review call?
+
+Best regards,
+Isabella
+Partner Manager -- Cloudflare
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== NTC INTEGRATION ========== -->
+<div class="company-card">
+  <div class="company-header">
+    <h2>#6 &mdash; NTC Integration Pte Ltd</h2>
+    <div class="score-badge low">4.5 / 10</div>
+  </div>
+  <div class="company-body">
+    <table class="overview-table">
+      <tr><td>HQ</td><td>Singapore (Blk 1001 Jalan Bukit Merah)</td></tr>
+      <tr><td>Employees</td><td>~150+ (Aidas Group)</td></tr>
+      <tr><td>Parent</td><td>Aidas Group (est. 2012)</td></tr>
+      <tr><td>Founded</td><td>1994</td></tr>
+      <tr><td>Website</td><td><a href="https://ntc.com.sg" target="_blank">ntc.com.sg</a></td></tr>
+      <tr><td>Certifications</td><td>ISO 27001:2013</td></tr>
+      <tr><td>Key Contacts</td><td>Wilson Ng (MD/Founder), Keith Chua (Executive Director/Co-Founder)</td></tr>
+      <tr><td>Engagement Type</td><td>VAR Partner / MSP Partner</td></tr>
+      <tr><td>CF Relationship</td><td>None found</td></tr>
+    </table>
+
+    <div class="scoring-section">
+      <h3>6-Dimension Scoring</h3>
+      <div class="score-row">
+        <div class="score-label">P1: Security Focus</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:60%">6</div></div>
+        <div class="score-evidence">Cyber pillar exists (endpoint, email, CASB, DLP) but not pure-play security</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P2: Cloud-Native</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:60%">6</div></div>
+        <div class="score-evidence">M365, Azure &amp; AWS migration, Cloud Security-as-a-Service, DRaaS</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P3: Managed Services</div>
+        <div class="score-bar-container"><div class="score-bar green" style="width:70%">7</div></div>
+        <div class="score-evidence">8x5 and 24x7 service desk, aiCARE Shield managed security suite</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P4: Services Ratio</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:50%">5</div></div>
+        <div class="score-evidence">Balanced: hardware resale (server/storage) + managed services</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">P5: Disruptor Mindset</div>
+        <div class="score-bar-container"><div class="score-bar orange" style="width:40%">4</div></div>
+        <div class="score-evidence">Established 30yr company, traditional vendor portfolio, conservative</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">+1: No Lock-In</div>
+        <div class="score-bar-container"><div class="score-bar red" style="width:30%">3</div></div>
+        <div class="score-evidence">5 competitors: Fortinet, Palo Alto, Check Point, Cisco, Sophos -- deeply embedded</div>
+      </div>
+      <div class="overall-score">
+        <span>Overall Weighted Score (capped)</span>
+        <span class="big-score">4.5 / 10</span>
+      </div>
+    </div>
+
+    <div class="competitors-section">
+      <h3>Competitor Vendor Map</h3>
+      <div class="comp-grid">
+        <span class="comp-tag high">Palo Alto &#9888; HIGH</span>
+        <span class="comp-tag high">Fortinet &#9888; HIGH</span>
+        <span class="comp-tag high">Check Point &#9888; HIGH</span>
+        <span class="comp-tag high">Cisco &#9888; HIGH</span>
+        <span class="comp-tag medium">Sophos &#9888; MED</span>
+        <span class="comp-tag none">Zscaler &check; Clear</span>
+        <span class="comp-tag none">Akamai &check; Clear</span>
+        <span class="comp-tag none">Netskope &check; Clear</span>
+        <span class="comp-tag ok">Trend Micro (OK)</span>
+        <span class="comp-tag ok">VMware (OK)</span>
+        <span class="comp-tag ok">Veeam (OK)</span>
+      </div>
+      <div class="conflict-summary">5 direct conflicts (4 HIGH + 1 MEDIUM) &mdash; Heavy legacy firewall stack. Deeply entrenched in traditional perimeter security.</div>
+    </div>
+
+    <div class="products-section">
+      <h3>Cloudflare Product Recommendations</h3>
+      <div class="product-grid">
+        <span class="product-tag primary">Email Security (Primary)</span>
+        <span class="product-tag secondary">Gateway / SWG (Secondary)</span>
+        <span class="product-tag secondary">Access / ZTNA (Secondary)</span>
+        <span class="product-tag secondary">WAF (Secondary)</span>
+        <span class="product-tag expansion">CDN / DNS (Expand)</span>
+      </div>
+      <div class="land-deal">
+        <strong>Land Deal:</strong> Email Security (Area 1) alongside their aiCARE Shield -- least conflicting entry point given deep firewall vendor relationships.<br>
+        <strong>Expand:</strong> Gateway (SWG) + Access (ZTNA) to gradually shift from traditional firewall to cloud-first security.
+      </div>
+    </div>
+
+    <div class="strategy-section">
+      <h3>Entry Strategy</h3>
+      <p><span class="priority-badge lang">Langfristig (6+ Mo.)</span></p>
+      <p style="margin-top:0.5rem;font-size:0.88rem;">Challenging entry due to 5 competing vendors. Position Cloudflare as complementary (email security, DNS) rather than replacement. Target <strong>Wilson Ng (Founder)</strong> with differentiated managed services revenue through aiCARE Shield + Cloudflare. Slow-build engagement.</p>
+      <div class="outreach-box">
+<span class="greeting">Hi Wilson / Keith,</span>
+
+my name is Isabella, I'm a Partner Manager at Cloudflare.
+
+I've been following NTC Integration's impressive 30-year journey and your aiCARE Shield managed security suite caught my attention. With your strong managed services DNA and 1,000+ customer base, I'd like to explore how Cloudflare's email security and Zero Trust platform could enhance your aiCARE offerings -- particularly as customers increasingly ask for cloud-delivered security that complements your existing Fortinet and Palo Alto deployments. Would you be open to a 20-minute intro call?
+
+Best regards,
+Isabella
+Partner Manager -- Cloudflare
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== COMPARATIVE RANKING ========== -->
+<div class="ranking-section">
+  <h2>Comparative Ranking</h2>
+  <table class="ranking-table">
+    <thead>
+      <tr>
+        <th>Rank</th><th>Company</th><th>Overall</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>+1</th><th>Type</th><th>Conflicts</th><th>Priority</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="rank-num">1</span></td><td>Evvo Labs</td><td><strong>7.0</strong></td><td>7</td><td>7</td><td>8</td><td>7</td><td>8</td><td>6</td><td>MSSP/SI</td><td>1</td><td><span class="priority-badge sofort">Sofort</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">2</span></td><td>Centrics Networks</td><td><strong>7.0</strong></td><td>6</td><td>5</td><td>6</td><td>7</td><td>7</td><td>9</td><td>MSP</td><td>0</td><td><span class="priority-badge kurz">Kurzfristig</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">3</span></td><td>Imperium Solutions</td><td><strong>6.5</strong></td><td>8</td><td>7</td><td>5</td><td>6</td><td>7</td><td>6</td><td>VAR/SI</td><td>2</td><td><span class="priority-badge kurz">Kurzfristig</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">4</span></td><td>FirstWave Cloud</td><td><strong>6.0</strong></td><td>7</td><td>8</td><td>7</td><td>8</td><td>7</td><td>4</td><td>Tech/OEM</td><td>1 (structural)</td><td><span class="priority-badge mittel">Mittelfristig</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">5</span></td><td>Data Connect Tech</td><td><strong>5.5</strong></td><td>8</td><td>7</td><td>9</td><td>7</td><td>6</td><td>3</td><td>Existing CF</td><td>9</td><td><span class="priority-badge kurz">Kurzfristig</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">6</span></td><td>NTC Integration</td><td><strong>4.5</strong></td><td>6</td><td>6</td><td>7</td><td>5</td><td>4</td><td>3</td><td>VAR/MSP</td><td>5</td><td><span class="priority-badge lang">Langfristig</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="priority-section" style="margin-top:2rem;">
+    <h3 style="color:var(--cf-red);">&#9632; Sofort</h3>
+    <div class="priority-item"><strong>Evvo Labs</strong> &mdash; Best overall prospect. Strong MSSP with government access (PMO, MINDEF, MAS), only 1 competing vendor, proven white-label capability, innovative (AI/LLM, IoT). Cloudflare can become primary security platform.</div>
+
+    <h3 style="color:var(--cf-orange);margin-top:1rem;">&#9632; Kurzfristig (1-3 Mo.)</h3>
+    <div class="priority-item"><strong>Data Connect Technologies</strong> &mdash; Already a CF partner. Focus on deepening: certifications, deal registration wins vs. Zscaler/F5, managed CF services in their CSRO-licensed SOC.</div>
+    <div class="priority-item"><strong>Centrics Networks</strong> &mdash; Greenfield with zero competitors. Small but actively interested in Zero Trust/SASE. High potential for CF to become their primary security platform.</div>
+    <div class="priority-item"><strong>Imperium Solutions</strong> &mdash; Strong cyber DNA with clear whitespace in Application Security (WAF, DDoS, Bot). Government and Fortune 1000 customers.</div>
+
+    <h3 style="color:var(--cf-yellow);margin-top:1rem;">&#9632; Mittelfristig (3-6 Mo.)</h3>
+    <div class="priority-item"><strong>FirstWave Cloud Technology</strong> &mdash; Technology integration / OEM play via CyberCision platform. Access to global telcos (Telstra, Telmex, NTT). Financial risk requires due diligence.</div>
+
+    <h3 style="color:var(--cf-gray);margin-top:1rem;">&#9632; Langfristig (6+ Mo.)</h3>
+    <div class="priority-item"><strong>NTC Integration</strong> &mdash; Heavy competitor lock-in (5 vendors). Slow-build with complementary products (email security, DNS).</div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  <p>5PS Partner Intelligence Assessment | Generated 22 April 2026 | <a href="https://www.cloudflare.com">Cloudflare</a></p>
+  <p style="margin-top:0.5rem;">Disclaimer: Assessments are based on publicly available information and AI analysis. Vendor relationships, company details, and deal sizing should be verified before outreach.</p>
+</div>
+
+</body>
+</html>

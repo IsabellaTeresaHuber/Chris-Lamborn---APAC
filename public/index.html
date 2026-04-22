@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Intelligence Hub | Isabella Huber — Cloudflare</title>
+<style>
+  :root { --cf-orange:#F6821F; --cf-dark:#1B1B1B; --cf-blue:#003682; --cf-white:#FFF; --cf-light:#F8F8F8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--cf-light); color:var(--cf-dark); }
+  .hero { background:linear-gradient(135deg,var(--cf-dark) 0%,#2d2d2d 50%,var(--cf-blue) 100%); color:white; padding:4rem 2rem; text-align:center; }
+  .hero h1 { font-size:2.4rem; font-weight:800; margin-bottom:0.5rem; }
+  .hero h1 span { color:var(--cf-orange); }
+  .hero p { font-size:1.1rem; color:#bbb; max-width:600px; margin:0 auto; }
+  .hero .badge { display:inline-block; background:var(--cf-orange); color:white; padding:0.3rem 1rem; border-radius:20px; font-size:0.85rem; font-weight:600; margin-top:1rem; }
+  .container { max-width:900px; margin:0 auto; padding:2rem; }
+  .card { background:white; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.08); padding:2rem; margin-bottom:1.5rem; transition:transform 0.2s, box-shadow 0.2s; }
+  .card:hover { transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.12); }
+  .card h2 { font-size:1.2rem; color:var(--cf-blue); margin-bottom:0.5rem; }
+  .card .meta { font-size:0.85rem; color:#888; margin-bottom:0.8rem; }
+  .card p { font-size:0.92rem; color:#555; line-height:1.6; }
+  .card .tags { display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:0.8rem; }
+  .card .tag { padding:0.2rem 0.6rem; border-radius:10px; font-size:0.75rem; font-weight:600; }
+  .tag.green { background:#D1FAE5; color:#065F46; }
+  .tag.orange { background:#FFF7ED; color:#9A3412; }
+  .tag.blue { background:#DBEAFE; color:#1E40AF; }
+  .tag.red { background:#FEE2E2; color:#991B1B; }
+  .btn { display:inline-block; background:var(--cf-orange); color:white; text-decoration:none; padding:0.6rem 1.5rem; border-radius:8px; font-weight:600; font-size:0.95rem; margin-top:1rem; transition:background 0.2s; }
+  .btn:hover { background:#E0740F; }
+  .btn.secondary { background:var(--cf-blue); }
+  .btn.secondary:hover { background:#002a68; }
+  .footer { text-align:center; padding:2rem; font-size:0.8rem; color:#999; }
+  .footer a { color:var(--cf-orange); text-decoration:none; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1rem; margin-top:1rem; }
+  .stat { text-align:center; padding:1.2rem; }
+  .stat .num { font-size:2rem; font-weight:800; color:var(--cf-orange); }
+  .stat .label { font-size:0.85rem; color:#888; margin-top:0.2rem; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1><span>5PS</span> Partner Intelligence Hub</h1>
+  <p>Cloudflare channel partner assessments — research, scoring, competitor mapping, and entry strategies for the APAC region.</p>
+  <div class="badge">Isabella Huber — Partner Manager, Cloudflare DACH</div>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <div class="grid">
+      <div class="stat"><div class="num">6</div><div class="label">Companies Assessed</div></div>
+      <div class="stat"><div class="num">7.0</div><div class="label">Top Score (Evvo Labs)</div></div>
+      <div class="stat"><div class="num">78+</div><div class="label">Vendors Mapped</div></div>
+      <div class="stat"><div class="num">1</div><div class="label">Existing CF Partner</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5PS APAC Batch Assessment — 22 April 2026</h2>
+    <div class="meta">NTC Integration · Data Connect Technologies · Centrics · Imperium · Evvo Labs · Firstwave</div>
+    <p>Full 6-dimension partner scoring, competitor vendor mapping (13+ vendors checked per company), Cloudflare product recommendations, and personalised entry strategies with outreach templates in English.</p>
+    <div class="tags">
+      <span class="tag green">Evvo Labs — 7.0/10 ★ Top Pick</span>
+      <span class="tag green">Centrics — 7.0/10 (Greenfield)</span>
+      <span class="tag orange">Imperium — 6.5/10</span>
+      <span class="tag orange">FirstWave — 6.0/10 (ASX:FCT)</span>
+      <span class="tag blue">Data Connect — 5.5/10 (Existing CF)</span>
+      <span class="tag red">NTC Integration — 4.5/10</span>
+    </div>
+    <a href="/report.html" class="btn">View Full Report →</a>
+  </div>
+
+  <div class="card">
+    <h2>How the 5PS Framework Works</h2>
+    <div class="meta">The "5 Pillars + 1" scoring model</div>
+    <p><strong>P1:</strong> Security Focus (weight: HIGH) · <strong>P2:</strong> Cloud-Native Approach (MEDIUM) · <strong>P3:</strong> Managed Services (HIGH) · <strong>P4:</strong> Services-to-License Ratio (MEDIUM) · <strong>P5:</strong> Disruptor Mindset (MEDIUM) · <strong>+1:</strong> Absence of Competitor Lock-In (CRITICAL — 3x weight)</p>
+    <p style="margin-top:0.6rem;">Each company is scored 1–10 per dimension with a weighted formula: <code>(P1×2 + P2 + P3×2 + P4 + P5 + P6×3) / 10</code>. The "+1" dimension has the heaviest weight because even a perfect partner is unusable if locked into competing vendors.</p>
+  </div>
+
+  <div class="card">
+    <h2>Priority Action Plan</h2>
+    <div class="meta">Strategic prioritisation for outreach</div>
+    <p><span style="color:#DC2626;font-weight:700;">■ Sofort:</span> <strong>Evvo Labs</strong> — Best MSSP prospect, government access, minimal conflicts</p>
+    <p><span style="color:#F6821F;font-weight:700;">■ Kurzfristig:</span> <strong>Data Connect</strong> (deepen existing), <strong>Centrics</strong> (greenfield), <strong>Imperium</strong> (AppSec whitespace)</p>
+    <p><span style="color:#F5A623;font-weight:700;">■ Mittelfristig:</span> <strong>FirstWave</strong> — OEM/tech integration via CyberCision platform for telco channel</p>
+    <p><span style="color:#6B7280;font-weight:700;">■ Langfristig:</span> <strong>NTC Integration</strong> — Heavy competitor lock-in, slow-build with complementary products</p>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>Powered by <a href="https://www.cloudflare.com/products/cloudflare-workers/" target="_blank">Cloudflare Workers</a> · Built 22 April 2026</p>
+  <p style="margin-top:0.3rem;">Assessments based on publicly available information. Verify before outreach.</p>
+</div>
+
+</body>
+</html>
